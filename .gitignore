@@ -11,3 +11,5 @@ data/uploads/
 *.mp4
 *.wav
 *.log
+
+eval/results/
