@@ -20,7 +20,7 @@ def main():
     print(f"读到 {len(chunks)} 块")
 
     t0 = time.perf_counter()
-    model = SentenceTransformer(MODEL_NAME, device="cuda")
+    model = SentenceTransformer(MODEL_NAME, device="mps")
     print(f"模型加载 {time.perf_counter() - t0:.1f} 秒，设备 {model.device}")
 
     client = chromadb.PersistentClient(path=str(DB_PATH))

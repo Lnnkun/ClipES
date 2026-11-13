@@ -40,15 +40,13 @@ streamlit_app.py        前端网页，调用 api.py
 ```
 
 ## 环境准备
-- Windows + Python 3.10，RTX 4060（8GB 显存）
+- macOS（Apple Silicon）+ Python 3.12 + FFmpeg
 
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-python -m pip install --upgrade pip
-# 先装 CUDA 版 PyTorch，再装其余依赖
-pip install torch --index-url https://download.pytorch.org/whl/cu128
-pip install -r requirements.txt
+```bash
+brew install python@3.12 ffmpeg
+/opt/homebrew/opt/python@3.12/bin/python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
 复制 `.env.example` 为 `.env`，填入：
@@ -58,16 +56,19 @@ MODEL=deepseek/deepseek-v4.1-flash-1017
 ```
 
 ## 使用方法
-```powershell
+```bash
+source .venv/bin/activate
+
 # 1. 建索引（已有 data/transcripts/*.srt，首次运行前必须做一次）
 python -m clipes.chunk
 python -m clipes.index
 
 # 2. 启动后端（终端 A）
-uvicorn api:app --reload
+python -m uvicorn api:app --reload
 
 # 3. 启动前端（终端 B）
-streamlit run streamlit_app.py
+source .venv/bin/activate
+python -m streamlit run streamlit_app.py
 ```
 
 浏览器打开 Streamlit 给出的地址即可提问。后端接口文档在 http://127.0.0.1:8000/docs。

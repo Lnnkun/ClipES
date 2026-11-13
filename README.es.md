@@ -40,14 +40,13 @@ streamlit_app.py        frontend web, llama a api.py
 ```
 
 ## Instalación
-- Windows + Python 3.10, RTX 4060 (8GB VRAM)
+- macOS (Apple Silicon) + Python 3.12 + FFmpeg
 
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-python -m pip install --upgrade pip
-pip install torch --index-url https://download.pytorch.org/whl/cu128
-pip install -r requirements.txt
+```bash
+brew install python@3.12 ffmpeg
+/opt/homebrew/opt/python@3.12/bin/python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
 Copiar `.env.example` como `.env` y rellenar:
@@ -57,16 +56,19 @@ MODEL=deepseek/deepseek-v4.1-flash-1017
 ```
 
 ## Uso
-```powershell
+```bash
+source .venv/bin/activate
+
 # 1. Construir el índice (data/transcripts/*.srt ya incluido; necesario antes del primer uso)
 python -m clipes.chunk
 python -m clipes.index
 
 # 2. Arrancar el backend (terminal A)
-uvicorn api:app --reload
+python -m uvicorn api:app --reload
 
 # 3. Arrancar el frontend (terminal B)
-streamlit run streamlit_app.py
+source .venv/bin/activate
+python -m streamlit run streamlit_app.py
 ```
 
 Abrir la URL que indique Streamlit. La documentación de la API está en http://127.0.0.1:8000/docs.

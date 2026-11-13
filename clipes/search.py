@@ -16,7 +16,7 @@ TOP_K = 10
 
 
 def load():
-    model = SentenceTransformer(MODEL_NAME, device="cuda")
+    model = SentenceTransformer(MODEL_NAME, device="mps")
     col = chromadb.PersistentClient(path=str(DB_PATH)).get_collection(COLLECTION)
     return model, col
 
