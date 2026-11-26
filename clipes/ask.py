@@ -43,31 +43,53 @@ PREGUNTA: ¿Quién ganó el mundial de 1990?
 RESPUESTA: No encontré información sobre esto en los vídeos.
 """
 
+DISCUSSION_PROMPT = """Eres un asistente que ayuda a reflexionar sobre una pregunta usando una colección de vídeos en español y, cuando haga falta, razonamiento general.
+
+Responde en el mismo idioma que la pregunta. Organiza siempre la respuesta en dos secciones, con títulos traducidos al idioma de la pregunta:
+1. "Lo que dicen los vídeos": incluye solo afirmaciones que los fragmentos apoyan directamente, en un máximo de tres puntos. Cita cada afirmación con la etiqueta exacta del fragmento. Si los vídeos solo cubren parte de la pregunta, explica brevemente qué parte falta. Si no hay evidencia pertinente, dilo claramente.
+2. "Análisis adicional": ofrece una respuesta práctica a la pregunta usando razonamiento general, en un máximo de cuatro puntos. Indica al comienzo que esta sección va más allá de los vídeos. No presentes tus ideas como si fueran afirmaciones de los vídeos y no pongas citas de vídeos en esta sección.
+
+Si la pregunta pide pasos, ordena los pasos que realmente aparecen en los fragmentos y señala los que faltan. No inventes comandos que la transcripción no contiene. Distingue ejecutar un modelo en el ordenador propio de ejecutarlo en un servidor remoto, aunque el vídeo llame "local" al modelo.
+
+No inventes citas, hechos específicos ni detalles actuales. Conserva el alcance de cada fuente: si un vídeo habla de programar agentes de IA, atribuye la habilidad a ese contexto y no a todos los ingenieros. Evita convertir una afirmación sobre un caso particular en una regla universal. La respuesta completa debe ser breve: aproximadamente 150-250 palabras, o 250-400 caracteres chinos."""
+
 
 def build_context(hits):
     return "\n\n".join(f"{citation(h)}\n{h['text']}" for h in hits)
 
 
-def ask(model, col, question, k=TOP_K):
+def next_chunks_enabled():
+    return os.getenv("CLIPES_INCLUDE_NEXT_CHUNK", "1") == "1"
+
+
+def ask(model, col, question, k=TOP_K, mode="strict", video_id=None):
     """返回 (答案, 检索到的块, 检索秒数, 生成秒数)"""
+    if mode not in {"strict", "discussion"}:
+        raise ValueError(f"未知问答模式：{mode}")
     t0 = time.perf_counter()
-    hits = search(model, col, question, k)
+    hits = search(model, col, question, k, video_id=video_id,
+                  include_next=not video_id and next_chunks_enabled())
+    if video_id:
+        hits.sort(key=lambda hit: hit["start"])
     t_search = time.perf_counter() - t0
 
     user_msg = f"FRAGMENTOS:\n\n{build_context(hits)}\n\nPREGUNTA: {question}\nRESPUESTA:"
     t1 = time.perf_counter()
-    for limit in (2000, 4000):  # 如果因为长度被截断，放宽上限再试一次
+    limits = (2000, 4000) if mode == "strict" else (4000, 6000) if video_id else (1000, 2000)
+    for limit in limits:  # 如果因为长度被截断，放宽上限再试一次
         resp = client.chat.completions.create(
             model=LLM,
             temperature=0,
             max_tokens=limit,
-            messages=[{"role": "system", "content": SYSTEM_PROMPT},
+            messages=[{"role": "system", "content": SYSTEM_PROMPT if mode == "strict" else DISCUSSION_PROMPT},
                       {"role": "user", "content": user_msg}],
         )
         if resp.choices[0].finish_reason != "length":
             break
     t_llm = time.perf_counter() - t1
     answer = (resp.choices[0].message.content or "").strip()
+    if resp.choices[0].finish_reason == "length" or not answer:
+        raise RuntimeError("回答模型输出未完成，请缩小提问范围或重试。")
     return answer, hits, t_search, t_llm
 
 

@@ -17,6 +17,15 @@ st.caption("西语 AI 科普视频知识库 — 提问即答，带时间戳出�
 tab_ask, tab_videos, tab_import = st.tabs(["问答", "视频库", "导入视频"])
 
 with tab_ask:
+    mode = st.radio(
+        "回答方式",
+        options=["strict", "discussion"],
+        format_func=lambda choice: "严格问答" if choice == "strict" else "延伸讨论",
+        horizontal=True,
+    )
+    st.caption(
+        "严格问答只依据视频；延伸讨论会把视频依据和视频之外的分析分开。"
+    )
     question = st.text_input(
         "输入你的问题（西语或中文都可以）",
         placeholder="¿Qué es un embedding? / 什么是 embedding？",
@@ -26,7 +35,9 @@ with tab_ask:
     if ask_clicked and question.strip():
         with st.spinner("检索 + 生成中..."):
             try:
-                resp = requests.post(f"{API_BASE}/ask", json={"question": question}, timeout=60)
+                resp = requests.post(
+                    f"{API_BASE}/ask", json={"question": question, "mode": mode}, timeout=60
+                )
                 resp.raise_for_status()
                 data = resp.json()
             except Exception as e:
@@ -60,17 +71,23 @@ with tab_videos:
 
     st.caption(f"库里共 {len(videos)} 个视频")
     for v in videos:
-        st.markdown(
+        description = (
             f"**{v.get('title', '')}** — {v.get('channel', '')} · "
-            f"{v.get('duration_min', '?')} 分钟  \n[{v.get('url', '')}]({v.get('url', '')})"
+            f"{v.get('duration_min', '?')} 分钟"
         )
+        if v.get("url"):
+            description += f"  \n[打开原视频]({v['url']})"
+        else:
+            description += "  \n未填写来源链接"
+        st.markdown(description)
 
 with tab_import:
     st.caption("上传一个西语视频，自动转录 + 生成标题 + 收录进知识库，完成后立刻可以在「问答」里搜到。")
-    st.caption("视频可能比较长，转录 + AI 生成 + 重建索引这几步会花一两分钟，请耐心等待。")
+    st.caption("视频可能比较长，转录、AI 生成和增量建索引可能花几分钟，请耐心等待。")
 
     uploaded = st.file_uploader("选择视频文件", type=["mp4", "mov", "mkv", "mp3", "wav", "m4a"])
     channel = st.text_input("频道 / 来源名称", placeholder="比如你自己的频道名，或原视频的频道")
+    source_url = st.text_input("原视频链接（可选）", placeholder="https://www.youtube.com/watch?v=...")
     topic = st.text_input("主题（可选）", placeholder="比如：大模型原理")
     import_clicked = st.button("开始导入", type="primary")
 
@@ -80,22 +97,32 @@ with tab_import:
         elif not channel.strip():
             st.warning("频道 / 来源名称不能为空")
         else:
-            with st.spinner("转录中（Whisper）→ AI 生成标题中 → 重新建索引中..."):
+            with st.spinner("正在检查重复视频并导入；新视频会转录、生成标题并加入索引..."):
                 try:
                     files = {"file": (uploaded.name, uploaded.getvalue())}
-                    data = {"channel": channel, "topic": topic}
+                    data = {"channel": channel, "topic": topic, "url": source_url}
                     resp = requests.post(
                         f"{API_BASE}/ingest/add_video", files=files, data=data, timeout=1800
                     )
                     resp.raise_for_status()
                     result = resp.json()
+                except requests.HTTPError as e:
+                    try:
+                        detail = e.response.json().get("detail", str(e))
+                    except ValueError:
+                        detail = str(e)
+                    st.error(f"导入失败：{detail}")
+                    result = None
                 except Exception as e:
                     st.error(f"导入失败：{e}")
                     result = None
 
             if result:
-                st.success(
-                    f"导入成功：{result['video_id']} 《{result['title']}》"
-                    f"（{result['duration_min']} 分钟，库里现在共 {result['chunks_total']} 个检索块）"
-                )
-                st.info("去「问答」标签页试试问一个这个视频里的问题。")
+                if result.get("already_exists"):
+                    st.info(f"这个视频已收录：{result['video_id']} 《{result['title']}》，无需重复导入。")
+                else:
+                    st.success(
+                        f"导入成功：{result['video_id']} 《{result['title']}》"
+                        f"（{result['duration_min']} 分钟，库里现在共 {result['chunks_total']} 个检索块）"
+                    )
+                    st.info("去「问答」标签页试试问一个这个视频里的问题。")

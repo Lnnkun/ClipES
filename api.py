@@ -3,13 +3,18 @@
     uvicorn api:app --reload
 启动后访问 http://127.0.0.1:8000/docs 看接口文档。
 """
-import shutil
+import hashlib
+import json
+import os
+import tempfile
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from openai import APIError
 from pydantic import BaseModel
 
 from clipes import ask as ask_mod
@@ -19,12 +24,17 @@ from clipes import ingest as ingest_mod
 from clipes import meta as meta_mod
 from clipes import search as search_mod
 from clipes import transcribe as transcribe_mod
-from clipes.config import ROOT, UPLOADS_DIR, TRANSCRIPTS_DIR
+from clipes.config import CHUNKS_PATH, LOCAL_VIDEOS_CSV, ROOT, UPLOADS_DIR, TRANSCRIPTS_DIR
 
 load_dotenv(ROOT / ".env")
 
 app = FastAPI(title="ClipES API")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 _model = None
 _col = None
@@ -47,6 +57,8 @@ def invalidate_index_cache():
 class AskRequest(BaseModel):
     question: str
     top_k: Optional[int] = None
+    mode: Literal["strict", "discussion"] = "strict"
+    video_id: Optional[str] = None
 
 
 class Citation(BaseModel):
@@ -93,7 +105,7 @@ def health():
 
 @app.get("/videos")
 def list_videos():
-    """视频库列表，来自 data/videos.csv。"""
+    """列出随仓库提供的视频和本机导入的视频。"""
     return list(ingest_mod.load_videos().values())
 
 
@@ -102,9 +114,20 @@ def ask_question(req: AskRequest):
     """核心功能：问一个问题，拿到带时间戳出处的回答（原 VideoBusca）。"""
     if not req.question.strip():
         raise HTTPException(400, "问题不能为空")
-    model, col = get_model_col()
-    k = req.top_k or ask_mod.TOP_K
-    answer, hits, t_search, t_llm = ask_mod.ask(model, col, req.question, k)
+    if req.video_id and req.video_id not in ingest_mod.load_videos():
+        raise HTTPException(404, "所选视频不存在")
+    try:
+        model, col = get_model_col()
+    except Exception as e:
+        raise HTTPException(503, "向量索引加载失败，请先建立索引或检查本地数据。") from e
+    k = req.top_k or (20 if req.video_id else ask_mod.TOP_K)
+    try:
+        answer, hits, t_search, t_llm = ask_mod.ask(model, col, req.question, k,
+                                                    mode=req.mode, video_id=req.video_id)
+    except APIError as e:
+        raise HTTPException(502, "回答模型暂时不可用，请检查 API Key、模型名称或网络连接。") from e
+    except RuntimeError as e:
+        raise HTTPException(502, str(e)) from e
     citations = [
         Citation(
             video_id=h["video_id"], channel=h["channel"], title=h["title"],
@@ -152,6 +175,28 @@ class AddVideoResponse(BaseModel):
     title: str
     duration_min: float
     chunks_total: int
+    already_exists: bool = False
+
+
+UPLOAD_HASHES = ROOT / "data/upload_hashes.json"
+
+
+def existing_video_response(video):
+    with CHUNKS_PATH.open(encoding="utf-8") as chunks:
+        chunks_total = sum(1 for _ in chunks)
+    return AddVideoResponse(
+        video_id=video["id"], title=video["title"],
+        duration_min=float(video["duration_min"]),
+        chunks_total=chunks_total,
+        already_exists=True,
+    )
+
+
+def restore_file(path, original):
+    if original is None:
+        path.unlink(missing_ok=True)
+    else:
+        path.write_bytes(original)
 
 
 @app.post("/ingest/add_video", response_model=AddVideoResponse)
@@ -159,49 +204,117 @@ async def add_video(
     file: UploadFile = File(...),
     channel: str = Form(...),
     topic: str = Form(""),
+    url: str = Form(""),
 ):
-    """用户自己导入一个视频：转录 + AI 生成标题 + 写入视频库 + 重新建索引。
+    """用户自己导入一个视频：转录 + AI 生成标题 + 增量写入索引。
 
     导入完成后这个视频立刻可以被 /ask 检索到。视频本身不会保留在仓库里，
-    只保留转录出来的 .srt 字幕（和其它视频一样）。
+    导入的视频目录和转录字幕保存在本机。
     """
+    try:
+        url = ingest_mod.validate_source_url(url)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+    if not channel.strip():
+        raise HTTPException(422, "频道 / 来源名称不能为空")
+    if duplicate := ingest_mod.find_video_by_url(url):
+        return existing_video_response(duplicate)
+
     UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-    video_id = ingest_mod.next_video_id()
     suffix = Path(file.filename or "video.mp4").suffix or ".mp4"
-    video_path = UPLOADS_DIR / f"{video_id}{suffix}"
-    with open(video_path, "wb") as f:
-        shutil.copyfileobj(file.file, f)
+    video_path = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=UPLOADS_DIR, suffix=suffix, delete=False) as tmp:
+            video_path = Path(tmp.name)
+            digest = hashlib.sha256()
+            while block := file.file.read(1024 * 1024):
+                digest.update(block)
+                tmp.write(block)
+    except Exception:
+        if video_path is not None:
+            video_path.unlink(missing_ok=True)
+        raise
+    file_hash = digest.hexdigest()
+    srt_staging = video_path.with_suffix(".srt")
 
     try:
+        hashes = json.loads(UPLOAD_HASHES.read_text()) if UPLOAD_HASHES.exists() else {}
+        if existing_id := hashes.get(file_hash):
+            if existing := ingest_mod.load_videos().get(existing_id):
+                return existing_video_response(existing)
+
         segments = transcribe_mod.transcribe(str(video_path))
+        if not segments:
+            raise HTTPException(422, "没有识别出任何内容，确认视频里有西语语音")
+        transcribe_mod.generate_srt(segments, str(srt_staging))
+        parsed = ingest_mod.parse_srt(srt_staging)
+        if duplicate := ingest_mod.find_video_by_transcript(parsed):
+            return existing_video_response(duplicate)
+
+        try:
+            video_meta, _cost = meta_mod.generate_meta(segments)
+        except RuntimeError as e:
+            raise HTTPException(502, str(e)) from e
+
+        video_id = ingest_mod.next_video_id()
+        srt_path = TRANSCRIPTS_DIR / f"{video_id}.srt"
+        if srt_path.exists():
+            raise HTTPException(409, f"{video_id} 的字幕文件已存在，请先核对视频库")
+        for entry in parsed:
+            entry.update(video_id=video_id, channel=channel.strip(),
+                         title=video_meta.titles[0], url=url)
+        new_chunks = chunk_mod.chunk_video(parsed)
+        model, collection = get_model_col()
+        original_csv = LOCAL_VIDEOS_CSV.read_bytes() if LOCAL_VIDEOS_CSV.exists() else None
+        original_chunks = CHUNKS_PATH.read_bytes() if CHUNKS_PATH.exists() else None
+        original_hashes = UPLOAD_HASHES.read_bytes() if UPLOAD_HASHES.exists() else None
+        ids = [chunk["chunk_id"] for chunk in new_chunks]
+
+        try:
+            index_mod.add_chunks(model, collection, new_chunks)
+            os.replace(srt_staging, srt_path)
+            ingest_mod.append_video_row(
+                video_id, channel=channel.strip(), title=video_meta.titles[0],
+                duration_min=round(segments[-1]["end"] / 60, 1),
+                topic=topic.strip(), url=url, notes="用户导入",
+            )
+            with CHUNKS_PATH.open("a", encoding="utf-8") as output:
+                for chunk in new_chunks:
+                    output.write(json.dumps(chunk, ensure_ascii=False) + "\n")
+            hashes[file_hash] = video_id
+            UPLOAD_HASHES.write_text(json.dumps(hashes, indent=2), encoding="utf-8")
+            chunks_total = collection.count()
+        except Exception as e:
+            rollback_errors = []
+            for action in (
+                lambda: collection.delete(ids=ids),
+                lambda: srt_path.unlink(missing_ok=True),
+                lambda: restore_file(LOCAL_VIDEOS_CSV, original_csv),
+                lambda: restore_file(CHUNKS_PATH, original_chunks),
+                lambda: restore_file(UPLOAD_HASHES, original_hashes),
+            ):
+                try:
+                    action()
+                except Exception as rollback_error:
+                    rollback_errors.append(str(rollback_error))
+            if rollback_errors:
+                raise HTTPException(
+                    500, "导入失败，自动恢复未完成；请检查视频库和索引。"
+                    f"原因：{e}；恢复错误：{'; '.join(rollback_errors)}",
+                ) from e
+            raise HTTPException(500, f"导入未完成，已恢复原数据：{e}") from e
+
+        return AddVideoResponse(
+            video_id=video_id, title=video_meta.titles[0],
+            duration_min=round(segments[-1]["end"] / 60, 1),
+            chunks_total=chunks_total,
+        )
     finally:
-        video_path.unlink(missing_ok=True)  # 原始视频文件不需要留着，字幕才是我们要的
+        video_path.unlink(missing_ok=True)
+        srt_staging.unlink(missing_ok=True)
 
-    if not segments:
-        raise HTTPException(422, "没有识别出任何内容，确认视频里有西语语音")
 
-    srt_path = TRANSCRIPTS_DIR / f"{video_id}.srt"
-    transcribe_mod.generate_srt(segments, str(srt_path))
-
-    try:
-        video_meta, _cost = meta_mod.generate_meta(segments)
-    except RuntimeError as e:
-        raise HTTPException(502, str(e))
-
-    duration_min = round(segments[-1]["end"] / 60, 1)
-    ingest_mod.append_video_row(
-        video_id, channel=channel, title=video_meta.titles[0],
-        duration_min=duration_min, topic=topic, notes="用户导入",
-    )
-
-    chunk_mod.main()
-    index_mod.main()
-    invalidate_index_cache()
-
-    with open(chunk_mod.CHUNKS_PATH, encoding="utf-8") as f:
-        chunks_total = sum(1 for _ in f)
-
-    return AddVideoResponse(
-        video_id=video_id, title=video_meta.titles[0],
-        duration_min=duration_min, chunks_total=chunks_total,
-    )
+# 构建后的 React 页面与 API 同源运行；开发时仍可用 Vite 的 /api 代理。
+FRONTEND_DIST = ROOT / "frontend" / "dist"
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

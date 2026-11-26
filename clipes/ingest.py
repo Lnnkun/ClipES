@@ -5,8 +5,9 @@
 """
 import csv
 import re
+from urllib.parse import parse_qs, urlsplit
 
-from .config import TRANSCRIPTS_DIR, VIDEOS_CSV
+from .config import LOCAL_VIDEOS_CSV, TRANSCRIPTS_DIR, VIDEOS_CSV
 
 TIME_RE = re.compile(r"(\d+):(\d{2}):(\d{2})[,.](\d{3})")
 
@@ -40,10 +41,72 @@ def parse_srt(path):
 VIDEOS_FIELDS = ["id", "topic_id", "topic", "channel", "title", "url", "duration_min", "notes"]
 
 
+def validate_source_url(url):
+    """来源链接可留空；填写时必须是可打开的 HTTP(S) 地址。"""
+    url = url.strip()
+    if not url:
+        return ""
+    try:
+        parts = urlsplit(url)
+        valid = (parts.scheme in {"http", "https"} and bool(parts.hostname)
+                 and not parts.username and not parts.password)
+    except ValueError:
+        valid = False
+    if not valid:
+        raise ValueError("来源链接必须是完整的 http:// 或 https:// 地址")
+    return url
+
+
+def source_identity(url):
+    """将同一 YouTube 视频的 watch / 短链接归为同一来源。"""
+    if not url:
+        return ""
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower().removeprefix("www.")
+    if host == "youtu.be":
+        video_id = parts.path.strip("/").split("/")[0]
+    elif host in {"youtube.com", "m.youtube.com"}:
+        video_id = (parse_qs(parts.query).get("v") or [""])[0]
+        if not video_id and parts.path.startswith(("/shorts/", "/live/")):
+            video_id = parts.path.strip("/").split("/")[1]
+    else:
+        video_id = ""
+    if video_id:
+        return f"youtube:{video_id}"
+    return f"{parts.scheme.lower()}://{host}{parts.path.rstrip('/') or '/'}?{parts.query}"
+
+
+def find_video_by_url(url):
+    identity = source_identity(url)
+    if not identity:
+        return None
+    return next((video for video in load_videos().values()
+                 if source_identity(video.get("url", "")) == identity), None)
+
+
+def transcript_text(entries):
+    return " ".join(" ".join(entry["text"].lower().split()) for entry in entries)
+
+
+def find_video_by_transcript(entries):
+    text = transcript_text(entries)
+    if not text:
+        return None
+    videos = load_videos()
+    for path in TRANSCRIPTS_DIR.glob("v*.srt"):
+        if path.stem in videos and transcript_text(parse_srt(path)) == text:
+            return videos[path.stem]
+    return None
+
+
 def load_videos():
-    """读 videos.csv，返回 {'v14': {...一行信息...}, ...}"""
+    """读取仓库附带的视频目录和本机导入的视频。"""
     with open(VIDEOS_CSV, encoding="utf-8-sig", newline="") as f:
-        return {row["id"]: row for row in csv.DictReader(f)}
+        videos = {row["id"]: row for row in csv.DictReader(f)}
+    if LOCAL_VIDEOS_CSV.exists():
+        with open(LOCAL_VIDEOS_CSV, encoding="utf-8-sig", newline="") as f:
+            videos.update((row["id"], row) for row in csv.DictReader(f))
+    return videos
 
 
 def next_video_id():
@@ -54,9 +117,9 @@ def next_video_id():
 
 
 def append_video_row(video_id, channel, title, duration_min, topic="", url="", notes=""):
-    """往 videos.csv 追加一行新视频。"""
-    is_new_file = not VIDEOS_CSV.exists()
-    with open(VIDEOS_CSV, "a", encoding="utf-8-sig", newline="") as f:
+    """往本机视频目录追加一行。"""
+    is_new_file = not LOCAL_VIDEOS_CSV.exists()
+    with open(LOCAL_VIDEOS_CSV, "a", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=VIDEOS_FIELDS)
         if is_new_file:
             w.writeheader()
@@ -74,7 +137,7 @@ def load_all():
         vid = srt.stem
         info = videos.get(vid)
         if info is None:
-            print(f"[警告] {srt.name} 在 videos.csv 里找不到，跳过")
+            print(f"[警告] {srt.name} 在视频目录中找不到，跳过")
             continue
         for e in parse_srt(srt):
             e["video_id"] = vid

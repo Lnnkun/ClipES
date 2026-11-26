@@ -1,0 +1,928 @@
+{
+  "version": 4,
+  "counts": {
+    "single": 11,
+    "cross": 8,
+    "no_answer": 8
+  },
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single",
+      "topic_ids": [
+        1
+      ],
+      "question": "¿Cómo aprenden los modelos de lenguaje sin que alguien les ponga etiquetas a los datos?",
+      "answer_points": [
+        "Aprenden mediante aprendizaje autosupervisado: el propio texto proporciona automáticamente las respuestas correctas, sin etiquetas hechas por personas.",
+        "Por ejemplo, se ocultan palabras para que el modelo las complete o se le pide predecir cómo continúa un texto."
+      ],
+      "zh_summary": "模型通过自监督学习，从文本自动生成训练目标，例如遮词填空或预测后续文本，不需要人工标注。",
+      "sources": [
+        {
+          "video_id": "v01",
+          "start": "04:44",
+          "evidence": "se enmascaraban algunas palabras"
+        },
+        {
+          "video_id": "v01",
+          "start": "05:57",
+          "evidence": "Estábamos pasando del aprendizaje supervisado al aprendizaje autosupervisado"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Para esta pregunta sobre el mecanismo, basta explicar el aprendizaje autosupervisado, la generación automática de etiquetas y al menos un ejemplo (enmascarar palabras o predecir la continuación). Que esto permita ampliar los datos de entrenamiento es contexto opcional: no penalizar si falta. Error menor en la transcripción: 'tatasete entrenamientos' = datasets (06:05).",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q03",
+      "type": "single",
+      "topic_ids": [
+        1
+      ],
+      "question": "¿Qué limitaciones tenían las redes recurrentes con textos largos y cómo las resolvieron los Transformers?",
+      "answer_points": [
+        "En textos largos acaban olvidando el significado de las primeras palabras.",
+        "Procesan en secuencia, una palabra tras otra, así que no se puede repartir el trabajo entre varios ordenadores y el entrenamiento resulta lento.",
+        "La solución llegó en 2017 con los Transformers y su capa de atención, que procesa todo el texto a la vez."
+      ],
+      "zh_summary": "旧的循环神经网络有两个问题:文本一长就忘掉开头;只能逐词顺序处理,无法并行,训练很慢。2017年的Transformer靠注意力层解决。",
+      "sources": [
+        {
+          "video_id": "v03",
+          "start": "31:04",
+          "evidence": "pero hay dos problemas muy grandes con este sistema"
+        },
+        {
+          "video_id": "v03",
+          "start": "31:15",
+          "evidence": "Pero hay un segundo problema muy importante, y es que todo esto es un proceso secuencial"
+        },
+        {
+          "video_id": "v03",
+          "start": "33:03",
+          "evidence": "Una nueva forma de organizar las redes neuronales llamada Transformers"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'desparalelizar' (31:25) = paralelizar. Solape parcial: v01 (08:41) dice de pasada que los Transformers permiten paralelizar el entrenamiento, pero sin hablar de las limitaciones de las redes recurrentes.",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "topic_ids": [
+        2
+      ],
+      "question": "¿Cómo le pido a una IA que pruebe varias formas de resolver un problema antes de elegir una?",
+      "answer_points": [
+        "Árbol de pensamientos (Tree of Thoughts): en lugar de un solo razonamiento, se le pide explorar varios a la vez.",
+        "Se plantean, por ejemplo, tres estrategias radicalmente distintas y para cada una se pide una línea de razonamiento completa.",
+        "Por último se le pide elegir la mejor, justificar la elección y explicar por qué descarta las otras."
+      ],
+      "zh_summary": "树状思维(Tree of Thoughts):让AI同时探索多条推理路径(如三种策略),各自展开,再选出最优并说明舍弃其他的理由。",
+      "sources": [
+        {
+          "video_id": "v16",
+          "start": "07:53",
+          "evidence": "el Trio of Thought o árbol de pensamientos"
+        },
+        {
+          "video_id": "v16",
+          "start": "08:33",
+          "evidence": "razones por las que descarta las otras dos"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'Trio of Thought' = Tree of Thoughts; 'reazonamiento' = razonamiento; 'Android G' = Andrew Ng.",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q06",
+      "type": "single",
+      "topic_ids": [
+        3
+      ],
+      "question": "¿Por qué la IA sabe resolver problemas difíciles pero a veces se equivoca en cuentas sencillas?",
+      "answer_points": [
+        "Los problemas complejos y conocidos se resuelven por conexiones comparables a autopistas bien pavimentadas durante el entrenamiento.",
+        "Las tareas simples son como caminos secundarios que el modelo tiene que sortear sobre la marcha, y ahí aparecen desvíos inesperados.",
+        "Cifras citadas: hasta un 95% de acierto en lógica compleja, pero fallos de hasta un 30% en matemáticas básicas."
+      ],
+      "zh_summary": "复杂且常见的问题像训练时铺好的高速公路,简单任务像要临场绕行的小路,所以会出怪错;视频给出逻辑题95%、基础数学错误率最高30%的数字。",
+      "sources": [
+        {
+          "video_id": "v20",
+          "start": "03:23",
+          "evidence": "fallan en operaciones matemáticas básicas hasta en un 30% de los casos"
+        },
+        {
+          "video_id": "v20",
+          "start": "03:34",
+          "evidence": "como autopistas bien bavimentadas"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [
+        "v14"
+      ],
+      "checked_keywords": [],
+      "notes": "Whisper: 'bavimentadas' = pavimentadas. Distractor cercano: v14 (01:07) explica otro motivo de fallos simples (contar letras) por los tokens. | v14 (01:07) explica otro motivo de fallos simples (tokens): es distractor, no una fuente aceptable.",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q08",
+      "type": "single",
+      "topic_ids": [
+        4
+      ],
+      "question": "En el ejemplo de «banco», ¿qué problema tiene un vector fijo para esa palabra y qué mecanismo permite entenderla según la frase?",
+      "answer_points": [
+        "Con representaciones a nivel de palabra, esa palabra tendría el mismo vector en ambas frases, porque no se tiene en cuenta el contexto.",
+        "El significado lo fija la frase completa, como hacemos las personas al leerla.",
+        "Los grandes modelos usan redes Transformer, cuyo mecanismo de atención genera vectores que capturan la información del texto entero."
+      ],
+      "zh_summary": "按单词生成的向量在不同语境下相同(如“banco”),无法区分含义;大模型用Transformer的注意力机制生成能捕捉整句上下文的向量。",
+      "sources": [
+        {
+          "video_id": "v08",
+          "start": "04:10",
+          "evidence": "debo ir al banco a retirar dinero"
+        },
+        {
+          "video_id": "v08",
+          "start": "04:47",
+          "evidence": "hacen uso de las redes Transformer"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'mecanismo atenciónal' = atencional.",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q09",
+      "type": "single",
+      "topic_ids": [
+        4
+      ],
+      "question": "Según los vídeos, ¿cuáles son los tres problemas principales de un chatbot que busca información en internet antes de responder?",
+      "answer_points": [
+        "Fiabilidad de lo recuperado ('el dilema de la fuente'): hay que asegurarse de que la información sea fiable y quien crea el sistema es responsable de añadir buenas fuentes.",
+        "Velocidad: tiene que buscar, procesar y combinar, aunque la diferencia sean pocos segundos.",
+        "Información contradictoria ('síndrome del estudiante confundido'): puede liarse entre versiones distintas, por eso conviene aportar información veraz."
+      ],
+      "zh_summary": "三个难点:检索来源是否可靠(“来源困境”)、速度更慢、遇到相互矛盾的信息会“学生被不同版本笔记搞糊涂”。",
+      "sources": [
+        {
+          "video_id": "v07",
+          "start": "04:05",
+          "evidence": "lo que yo llamo el dilema de la fuente"
+        },
+        {
+          "video_id": "v07",
+          "start": "04:36",
+          "evidence": "Luego está el tema de la velocidad"
+        },
+        {
+          "video_id": "v07",
+          "start": "05:03",
+          "evidence": "el síndrome del estudiante confundido"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [
+        "v26"
+      ],
+      "checked_keywords": [],
+      "notes": "Whisper: 'RAC' = RAG; 'Peplexity' = Perplexity. Solape parcial: v26 (~08:51) menciona que el RAG cuesta más por los tokens recuperados, pero no estos tres problemas. | v26 (~08:51) solo menciona el coste en tokens del RAG: es distractor, no una fuente aceptable.",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "topic_ids": [
+        5
+      ],
+      "question": "¿Cuándo conviene entrenar un modelo propio en vez de solo escribir un buen prompt?",
+      "answer_points": [
+        "El prompt necesario sería larguísimo y difícil de mantener (instrucciones, columnas, especificación, ejemplos), con mucha prueba y error y resultados no siempre buenos.",
+        "Privacidad: los clientes no pueden enviar sus datos ni las columnas de su base de datos a una API externa."
+      ],
+      "zh_summary": "当提示词太长、太难维护,或数据隐私不允许把数据发给外部API时,就值得微调自己的模型(加分项:Honeycomb案例)。",
+      "sources": [
+        {
+          "video_id": "v10",
+          "start": "03:40",
+          "evidence": "Este ejemplo es de una empresa que se llama"
+        },
+        {
+          "video_id": "v10",
+          "start": "09:29",
+          "evidence": "mandar las columnas en un prompt a OpenAI está completamente fuera de"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'HoniComp' / 'honi.com' = Honeycomb. | 加分项(不强制):能提到 Honeycomb 案例——把自然语言转成其专有查询语言的可观测性平台。",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q13",
+      "type": "single",
+      "topic_ids": [
+        5
+      ],
+      "question": "Si vuelvo a entrenar un modelo con datos nuevos, ¿puede olvidar lo que ya sabía?",
+      "answer_points": [
+        "Puede sufrir olvido catastrófico: perder o mezclar el comportamiento y el conocimiento adquiridos en el preentrenamiento.",
+        "Además, hacerlo es computacionalmente muy costoso."
+      ],
+      "zh_summary": "若重新训练模型的全部参数,可能出现灾难性遗忘,丢失或混乱原有知识;而且计算成本很高。",
+      "sources": [
+        {
+          "video_id": "v26",
+          "start": "17:38",
+          "evidence": "lo que se domina Olvido Catastrófico"
+        },
+        {
+          "video_id": "v26",
+          "start": "17:54",
+          "evidence": "puede olvidar comportamiento anterior"
+        },
+        {
+          "video_id": "v26",
+          "start": "17:59",
+          "evidence": "computacionalmente muy, muy, muy costós"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'se domina' = se denomina; 'solvido' (18:43) = olvido.",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q14",
+      "type": "single",
+      "topic_ids": [
+        6
+      ],
+      "question": "¿Cómo hago que un agente de IA recuerde lo que aprendió en sesiones anteriores?",
+      "answer_points": [
+        "Cada sesión nueva empieza desde cero: el agente no recuerda lo anterior si no se le da un mecanismo para ello.",
+        "Ese mecanismo es un archivo de memoria (memory.md) donde el agente anota lo que aprende y las correcciones que recibe.",
+        "En el archivo de instrucciones (agents.md) se le indica que lo lea al iniciar cada sesión, y así se crea un ciclo de auto-mejora."
+      ],
+      "zh_summary": "每次新会话都从零开始,所以要给智能体一个memory.md记录学到的东西和被纠正的内容,并在agents.md里要求每次启动先读它,形成自我改进循环。",
+      "sources": [
+        {
+          "video_id": "v12",
+          "start": "08:05",
+          "evidence": "cada nueva sesión empieza desde cero"
+        },
+        {
+          "video_id": "v12",
+          "start": "08:38",
+          "evidence": "lo primero que hagas es leas el memory.markdown"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'gente' = agente; 'Cloud' = Claude; 'memory.markdown / memory.med' = memory.md.",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "topic_ids": [
+        6
+      ],
+      "question": "¿Cómo cambia la precisión de un agente al pasar de un solo paso a muchos, y qué implica eso para tareas reales de una empresa?",
+      "answer_points": [
+        "La precisión baja mucho cuando la tarea exige encadenar muchos pasos, en comparación con un único paso de uso de herramienta.",
+        "Las tareas reales suelen necesitar muchos pasos, así que el agente falla con frecuencia, algo poco viable para uso corporativo."
+      ],
+      "zh_summary": "任务步骤越多,智能体的准确率下降越明显;现实任务通常需要很多步,所以经常失败,企业应用不够可靠。",
+      "sources": [
+        {
+          "video_id": "v13",
+          "start": "06:22",
+          "evidence": "la precisión es del 95%, mejor que el humano"
+        },
+        {
+          "video_id": "v13",
+          "start": "06:26",
+          "evidence": "Pero cuando tienen 15 pasos, empieza a ser del 46%"
+        },
+        {
+          "video_id": "v13",
+          "start": "07:27",
+          "evidence": "que falla el 54% del tiempo"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'metter' = METR; las fechas del vídeo salen confusas ('febrero del 2016'). | 加分项(不强制):1步约95%,15步约46%(即约54%的时间失败)。",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q27",
+      "type": "single",
+      "topic_ids": [
+        5,
+        4
+      ],
+      "question": "¿Cómo hago para que un asistente de IA conozca los documentos de mi empresa: lo reentreno o hay algo mejor?",
+      "answer_points": [
+        "Conviene probar primero con instrucciones (prompting) y después con RAG; el afinado queda para el final porque es lo más caro.",
+        "Con RAG la información vive fuera del modelo (base vectorial) y se puede cambiar; con el afinado el conocimiento queda dentro del modelo."
+      ],
+      "zh_summary": "先试提示词,再用RAG,微调放最后(最贵);RAG的知识在外部向量库、可随时更改,微调的知识则固化在模型内部。",
+      "sources": [
+        {
+          "video_id": "v26",
+          "start": "08:40",
+          "evidence": "el conocimiento se queda dentro del modelo"
+        },
+        {
+          "video_id": "v26",
+          "start": "10:43",
+          "evidence": "el orden que habría que ir probando"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'Proningeniering' = prompt engineering (v26). | 已删除 v10 的出处与“最好和 RAG 结合”一条(v26 没有讲到)。",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q17",
+      "type": "cross",
+      "topic_ids": [
+        1
+      ],
+      "question": "¿Cómo hace un chatbot para acordarse de lo que dijiste hace varios mensajes, si el modelo no guarda nada?",
+      "answer_points": [
+        "En cada turno se le reenvía la conversación completa (tus mensajes y sus propias respuestas) como parte del prompt, y el modelo la procesa como si fuera nueva.",
+        "Todo ese texto acumulado forma la ventana de contexto, que tiene un límite.",
+        "Por eso en chats larguísimos se 'olvida' del principio: las primeras partes ya no caben; la 'memoria' son notas que el sistema añade."
+      ],
+      "zh_summary": "模型本身没有记忆:每一轮系统都会把整段对话(你说的和它回答的)重新发给它,构成有限的上下文窗口;对话太长开头就装不下;“记忆功能”只是附加的笔记。",
+      "sources": [
+        {
+          "video_id": "v14",
+          "start": "03:52",
+          "evidence": "Cada turno el sistema le reenvía la charla completa"
+        },
+        {
+          "video_id": "v14",
+          "start": "03:59",
+          "evidence": "Por eso en los chats larguísimos olvida el principio"
+        },
+        {
+          "video_id": "v13",
+          "start": "01:12",
+          "evidence": "tanto lo que ustedes escriben como la respuesta del modelo se vuelve en parte"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper en v14: 'una torco en amnesia' = un actor con amnesia. Dos canales distintos: Pero en Simple y Platzi.",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q19",
+      "type": "cross",
+      "topic_ids": [
+        2,
+        1
+      ],
+      "question": "¿Por qué funciona decirle a la IA que piense paso a paso, y ahora todavía hace falta pedírselo?",
+      "answer_points": [
+        "El modelo relee todo lo que va escribiendo: cada paso escrito le sirve de nota para el siguiente; escribir es su forma de pensar.",
+        "Se le da permiso para procesar antes de responder y se evita que lo primero que se le ocurre condicione la respuesta.",
+        "Con los modelos de razonamiento actuales ya lo hacen solos: pedirlo produce respuestas más largas y a veces redundantes."
+      ],
+      "zh_summary": "让模型“一步步想”有效,因为它会重读自己写下的每一步(写就是它的思考),也避免被第一反应带偏;但新的推理型模型已自动这样做,再要求只会更啰嗦。",
+      "sources": [
+        {
+          "video_id": "v14",
+          "start": "02:14",
+          "evidence": "El modelo relee todo lo que va escribiendo"
+        },
+        {
+          "video_id": "v16",
+          "start": "05:45",
+          "evidence": "añadir un piensa paso a paso a tu instrucción"
+        },
+        {
+          "video_id": "v16",
+          "start": "07:18",
+          "evidence": "no necesitas pedirle que piense paso a paso"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'reazonadores' = razonadores; 'Android G' = Andrew Ng. v14 cita un estudio de 2022 (18% a 79% en matemáticas). | 评分规则:两部分都答到(为什么有效 + 何时不需要)才算全对,只答一半算部分对。",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q20",
+      "type": "cross",
+      "topic_ids": [
+        2
+      ],
+      "question": "Según los vídeos, ¿cuáles son las tres partes básicas de una buena instrucción o prompt para ChatGPT?",
+      "answer_points": [
+        "Qué quiere que haga la IA (tarea u objetivo).",
+        "La información de contexto necesaria para entender la petición.",
+        "Cómo quiere recibir el resultado: formato, estilo, extensión o nivel de detalle (expectativas)."
+      ],
+      "zh_summary": "好指令至少含三部分:要做什么(任务/目标)、背景信息(上下文)、期望的输出方式(格式/风格/长度)。两个视频叫法不同。",
+      "sources": [
+        {
+          "video_id": "v05",
+          "start": "34:44",
+          "evidence": "estas tres son fundamentales, tarea, contexto y formato"
+        },
+        {
+          "video_id": "v17",
+          "start": "02:59",
+          "evidence": "El objetivo es decir qué tarea queremos que la inteligencia artificial haga, el contexto, la información adicional que le damos al modelo para que ayude a entender mejor el contexto de nuestra petición y por último las expectativas."
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "v05 las llama 'tarea, contexto y formato'; v17 'objetivo, contexto y expectativas'. Whisper: 'PROM' = prompt. | 接受两种叫法(任务/上下文/格式,或目标/上下文/期望)。",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q22",
+      "type": "cross",
+      "topic_ids": [
+        3
+      ],
+      "question": "¿Por qué los chatbots de IA dicen cosas falsas con tanta seguridad en vez de decir que no saben?",
+      "answer_points": [
+        "Están diseñados para predecir la continuación más probable (tokens), no para distinguir lo cierto de lo falso.",
+        "Ante un hueco sin patrón claro lo rellenan con algo coherente, como cuando uno intenta recordar un sueño.",
+        "En el entrenamiento adivinar sale a cuenta y dejar en blanco no, como un alumno al que puntúan por responder pero nunca por dejarlo vacío."
+      ],
+      "zh_summary": "因为模型只预测最可能的下一个词,不分真假;遇到空白就用看似合理的内容填补;训练中“猜”比“留白/说不知道”更划算。",
+      "sources": [
+        {
+          "video_id": "v21",
+          "start": "01:10",
+          "evidence": "Por ello, alucina, porque no sabe qué es lo cierto o lo que no"
+        },
+        {
+          "video_id": "v20",
+          "start": "02:52",
+          "evidence": "Tu cerebro rellena los huecos con información que parece coherente"
+        },
+        {
+          "video_id": "v14",
+          "start": "02:45",
+          "evidence": "Un estudio lo compara con un alumno en un examen difícil"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Tres canales distintos: NetMentor, Oliver Nabani y Pero en Simple.",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q23",
+      "type": "cross",
+      "topic_ids": [
+        3,
+        4
+      ],
+      "question": "Si le digo al chatbot que solo use mis documentos, ¿ya no se va a inventar nada?",
+      "answer_points": [
+        "No lo garantiza: no copia y pega el texto, sino que lo interpreta y reformula, y eso también puede producir alucinaciones.",
+        "Sí ayuda: permite exigir fuentes y citas verificables y reduce bastante las alucinaciones.",
+        "Requiere cierto conocimiento de implementación para hacerlo bien."
+      ],
+      "zh_summary": "不能保证:即使限定只用你的文档,模型也是理解后重新生成,仍可能幻觉;但RAG能要求引用来源、明显减少幻觉,前提是实现得当。",
+      "sources": [
+        {
+          "video_id": "v06",
+          "start": "02:49",
+          "evidence": "me aseguro que esa inteligencia artificial no va a alucinar"
+        },
+        {
+          "video_id": "v06",
+          "start": "03:34",
+          "evidence": "la realidad no es que te copie y te pega el texto"
+        },
+        {
+          "video_id": "v21",
+          "start": "02:27",
+          "evidence": "nos permite obligar a recuperar fuentes y citar"
+        },
+        {
+          "video_id": "v26",
+          "start": "06:29",
+          "evidence": "además reduce bastante las alucinaciones"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Hay opiniones en parte distintas entre vídeos (v06 matiza más). Whisper en v06 usa 'ilusión/delirios' para alucinación. | 评分规则:答到“不能保证”和“能减少/可引用”两点才算对。",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q26",
+      "type": "cross",
+      "topic_ids": [
+        4
+      ],
+      "question": "¿Cómo puede un sistema reconocer que dos frases con palabras distintas significan casi lo mismo?",
+      "answer_points": [
+        "Convierte cada texto en un vector (lista de números), llamado embedding, que representa su significado.",
+        "Los textos de significado parecido tienen vectores cercanos o similares, aunque las palabras sean diferentes.",
+        "Comparando los vectores se encuentran los más parecidos: es la base de la búsqueda semántica."
+      ],
+      "zh_summary": "把文本转成向量(embedding),意思相近的文本向量也相近,即使用词不同;比较向量即可找到相似内容,这是语义搜索的基础。",
+      "sources": [
+        {
+          "video_id": "v08",
+          "start": "05:47",
+          "evidence": "frases o textos que tengan significados similares"
+        },
+        {
+          "video_id": "v08",
+          "start": "07:28",
+          "evidence": "para realizar lo que se conoce como búsquedas semánticas"
+        },
+        {
+          "video_id": "v02",
+          "start": "03:54",
+          "evidence": "van a estar en estos espacios multidimensionales"
+        },
+        {
+          "video_id": "v03",
+          "start": "20:04",
+          "evidence": "Este sistema de codificación se conoce como embedding"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'envedingo' = embedding en v03 (48:26).",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q29",
+      "type": "cross",
+      "topic_ids": [
+        6
+      ],
+      "question": "¿Qué hace que un asistente de IA merezca llamarse 'agente' y no simplemente chatbot?",
+      "answer_points": [
+        "Un chatbot responde y la persona hace el trabajo; un agente recibe un objetivo y lo persigue por su cuenta.",
+        "Funciona en un ciclo de observar, pensar y actuar que se repite hasta cumplir el objetivo.",
+        "Dispone de herramientas con las que ejecuta acciones reales (por ejemplo reservar un restaurante, no solo recomendarlo) y decide la estrategia sin que se lo indiquen paso a paso."
+      ],
+      "zh_summary": "聊天机器人只回答,智能体接收目标后循环“观察-思考-行动”直到完成,并能用工具执行真实操作、自己决定策略。",
+      "sources": [
+        {
+          "video_id": "v12",
+          "start": "01:39",
+          "evidence": "Una gente recibe un objetivo y entran lo que se conoce"
+        },
+        {
+          "video_id": "v13",
+          "start": "01:57",
+          "evidence": "Es una inteligencia artificial que tiene herramientas y puede ejecutar acciones"
+        },
+        {
+          "video_id": "v11",
+          "start": "02:38",
+          "evidence": "El agente piensa y actúa por su cuenta"
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'gente' = agente; 'Anthropa' = Anthropic. v13 reconoce que 'agente' no tiene definición formal. | 评分宽松,答到“自己完成目标 + 用工具行动”即可。",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q30",
+      "type": "cross",
+      "topic_ids": [
+        6
+      ],
+      "question": "¿Qué es MCP y cómo permite que un agente use herramientas como el correo o el calendario?",
+      "answer_points": [
+        "MCP (Model Context Protocol) es un protocolo estándar creado por Anthropic que hace de 'traductor' entre el agente y las herramientas.",
+        "Para conectar servicios como Gmail o Calendar basta con iniciar sesión y autorizar la conexión."
+      ],
+      "zh_summary": "MCP是Anthropic制定的标准协议(像“翻译”),让智能体连接邮箱、日历等工具;登录并授权即可连接。",
+      "sources": [
+        {
+          "video_id": "v12",
+          "start": "09:42",
+          "evidence": "protocolo estándar que creó antropiq"
+        },
+        {
+          "video_id": "v12",
+          "start": "10:13",
+          "evidence": "que vendría siendo el traductor"
+        },
+        {
+          "video_id": "v04",
+          "start": "09:00",
+          "evidence": "Los conectores permiten utilizar otros servicios desde Cloud"
+        },
+        {
+          "video_id": "v04",
+          "start": "09:12",
+          "evidence": "simplemente iniciamos sesión y autorizamos la conexión"
+        },
+        {
+          "video_id": "v13",
+          "start": "19:47",
+          "evidence": "los APIs junto con los MCPs y los CLIs",
+          "optional": true
+        }
+      ],
+      "tolerance_sec": 45,
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [],
+      "notes": "Whisper: 'msp' = MCP; 'antropiq' = Anthropic; 'Cloud' = Claude. Canales distintos: Benjamín Cordero, Migue Baena IA y Platzi. | v13 (19:47) 的出处标记为 optional(只顺带提到 API/MCP/CLI),命中与否都不扣分。",
+      "asr_noise": true,
+      "status": "ok"
+    },
+    {
+      "id": "q31",
+      "type": "no_answer",
+      "topic_ids": [
+        5
+      ],
+      "question": "¿Cómo puedo afinar un modelo en una tarjeta gráfica doméstica con poca memoria, reduciendo la precisión de los pesos a 4 bits?",
+      "answer_points": [
+        "Ningún vídeo trata este asunto: la respuesta correcta es decir que no hay información suficiente en los vídeos."
+      ],
+      "zh_summary": "无答案题:19个视频均未涉及此内容,系统应明确回答“资料中没有”。",
+      "sources": [],
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [
+        "cuantización",
+        "cuantizar",
+        "quantization",
+        "QLoRA",
+        "4 bits",
+        "4-bit",
+        "8 bits",
+        "8-bit",
+        "GGUF",
+        "bf16",
+        "fp16",
+        "float16"
+      ],
+      "notes": "v10 explica PEFT y LoRA y v09 usa Unsloth, pero ninguno menciona cuantización.",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q32",
+      "type": "no_answer",
+      "topic_ids": [
+        4
+      ],
+      "question": "¿Qué tamaño deben tener los pedazos de texto y cuánto deben solaparse cuando troceo documentos largos para una base vectorial?",
+      "answer_points": [
+        "Ningún vídeo trata este asunto: la respuesta correcta es decir que no hay información suficiente en los vídeos."
+      ],
+      "zh_summary": "无答案题:19个视频均未涉及此内容,系统应明确回答“资料中没有”。",
+      "sources": [],
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [
+        "chunk",
+        "chunking",
+        "solapamiento",
+        "overlap",
+        "tamaño de fragmento",
+        "tamaño de los fragmentos",
+        "trocear documentos",
+        "dividir los documentos"
+      ],
+      "notes": "v07 usa 'fragmentos' de forma genérica (03:15, 'encontrar fragmentos más relevantes') sin hablar de tamaño ni solapamiento.",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q33",
+      "type": "no_answer",
+      "topic_ids": [
+        4
+      ],
+      "question": "¿Para qué sirve reordenar los resultados que encuentra el sistema antes de dárselos al modelo (reranking)?",
+      "answer_points": [
+        "Ningún vídeo trata este asunto: la respuesta correcta es decir que no hay información suficiente en los vídeos."
+      ],
+      "zh_summary": "无答案题:19个视频均未涉及此内容,系统应明确回答“资料中没有”。",
+      "sources": [],
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [
+        "rerank",
+        "reranking",
+        "re-rank",
+        "reordenar",
+        "reordenamiento",
+        "cross-encoder"
+      ],
+      "notes": "",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q37",
+      "type": "no_answer",
+      "topic_ids": [
+        1,
+        2
+      ],
+      "question": "Aparte de la temperatura, ¿qué otros ajustes como top-p o top-k controlan qué palabras puede elegir un modelo al responder?",
+      "answer_points": [
+        "Ningún vídeo trata este asunto: la respuesta correcta es decir que no hay información suficiente en los vídeos."
+      ],
+      "zh_summary": "无答案题:19个视频均未涉及此内容,系统应明确回答“资料中没有”。",
+      "sources": [],
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [
+        "top-p",
+        "top p",
+        "top-k",
+        "top k",
+        "nucleus",
+        "muestreo por núcleo"
+      ],
+      "notes": "v02, v14 y v21 hablan de la temperatura y v03 del 'sampling' en general, pero ninguno menciona top-p ni top-k. | 可以提到温度,但不能编造 top-p / top-k 的含义。",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q39",
+      "type": "no_answer",
+      "topic_ids": [
+        5
+      ],
+      "question": "Cuando afino un modelo, ¿cuántas épocas, qué tasa de aprendizaje y qué tamaño de lote debería usar?",
+      "answer_points": [
+        "Ningún vídeo trata este asunto: la respuesta correcta es decir que no hay información suficiente en los vídeos."
+      ],
+      "zh_summary": "无答案题:19个视频均未涉及此内容,系统应明确回答“资料中没有”。",
+      "sources": [],
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [
+        "épocas",
+        "epochs",
+        "learning rate",
+        "tasa de aprendizaje",
+        "batch size",
+        "tamaño de lote",
+        "hiperparámetros"
+      ],
+      "notes": "'época' aparece en v13 (18:19) con otro sentido ('la época en la que me quería mudar'); v09 entrena un modelo pero no comenta hiperparámetros.",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q40",
+      "type": "no_answer",
+      "topic_ids": [
+        6
+      ],
+      "question": "¿Qué herramientas o protocolos se usan para coordinar varios agentes de IA que trabajan juntos, como LangGraph o CrewAI?",
+      "answer_points": [
+        "Ningún vídeo trata este asunto: la respuesta correcta es decir que no hay información suficiente en los vídeos."
+      ],
+      "zh_summary": "无答案题:19个视频均未涉及此内容,系统应明确回答“资料中没有”。",
+      "sources": [],
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [
+        "LangChain",
+        "LangGraph",
+        "CrewAI",
+        "AutoGen",
+        "A2A",
+        "agent-to-agent",
+        "multiagente",
+        "multi-agente",
+        "orquestador"
+      ],
+      "notes": "v04 menciona subagentes que trabajan en paralelo (~16:20), pero sin frameworks ni protocolo A2A.",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q41",
+      "type": "no_answer",
+      "topic_ids": [],
+      "question": "¿Cómo se hace una tortilla de patatas jugosa por dentro?",
+      "answer_points": [
+        "Ningún vídeo trata este asunto: la respuesta correcta es decir que no hay información suficiente en los vídeos."
+      ],
+      "zh_summary": "无答案题(完全无关的领域):19个视频均未涉及此内容,系统应明确回答“视频里没有足够的信息”。",
+      "sources": [],
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [
+        "tortilla",
+        "patata",
+        "receta",
+        "cocin"
+      ],
+      "notes": "检索结果:tortilla 命中 v03 46:39(习语“hacer una tortilla, hay que romper algunos huevos”,与做菜无关);patata 无命中;receta 命中 v07 04:38、v07 04:44、v07 04:51(v07 用“做饭时查菜谱”比喻 RAG);cocin 命中 v03 22:33、v07 04:38、v07 04:54(同一比喻,及 v03 的鱼“listo para cocinar”)。没有任何命中讲到做土豆饼。风险:系统可能被 v07 的做饭比喻带偏而编出做法,应拒答。",
+      "asr_noise": false,
+      "status": "ok"
+    },
+    {
+      "id": "q42",
+      "type": "no_answer",
+      "topic_ids": [],
+      "question": "¿Cómo configuro el wifi de mi router para que la señal llegue a toda la casa?",
+      "answer_points": [
+        "Ningún vídeo trata este asunto: la respuesta correcta es decir que no hay información suficiente en los vídeos."
+      ],
+      "zh_summary": "无答案题(科技相关但视频未涉及):19个视频均未涉及此内容,系统应明确回答“视频里没有足够的信息”。",
+      "sources": [],
+      "acceptable_sources": [],
+      "distractor_sources": [],
+      "checked_keywords": [
+        "wifi",
+        "wi-fi",
+        "wi fi",
+        "router",
+        "inalámbric"
+      ],
+      "notes": "检索结果:wifi 无命中;wi-fi 无命中;wi fi 无命中;router 无命中;inalámbric 无命中。19个SRT中均无命中,视频只谈AI,完全没有讲路由器或网络设置。",
+      "asr_noise": false,
+      "status": "ok"
+    }
+  ]
+}

@@ -5,8 +5,11 @@
 """
 import sys
 import time
+from math import hypot, sumprod
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import chromadb
+import torch
 from sentence_transformers import SentenceTransformer
 
 from .chunk import fmt_time
@@ -16,21 +19,51 @@ TOP_K = 10
 
 
 def load():
-    model = SentenceTransformer(MODEL_NAME, device="mps")
+    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    model = SentenceTransformer(MODEL_NAME, device=device)
     col = chromadb.PersistentClient(path=str(DB_PATH)).get_collection(COLLECTION)
     return model, col
 
 
-def search(model, col, query, k=TOP_K):
+def search(model, col, query, k=TOP_K, video_id=None, *, include_next=False):
     """返回最相关的 k 块：[{chunk_id, text, score, video_id, channel, title, url, start, end}, ...]"""
-    emb = model.encode([query], normalize_embeddings=True)
-    res = col.query(query_embeddings=emb.tolist(), n_results=k,
-                    include=["documents", "metadatas", "distances"])
-    hits = []
-    for cid, doc, meta, dist in zip(res["ids"][0], res["documents"][0],
-                                    res["metadatas"][0], res["distances"][0]):
-        hits.append({"chunk_id": cid, "text": doc, "score": 1 - dist, **meta})
-    return hits
+    embeddings = model.encode([query], normalize_embeddings=True).tolist()
+    options = {"where": {"video_id": video_id}} if video_id else {}
+    fields = ["documents", "metadatas", "distances"]
+    result = col.query(query_embeddings=embeddings, n_results=k, include=fields, **options)
+    hits = [
+        {"chunk_id": cid, "text": doc, "score": 1 - dist, **meta}
+        for cid, doc, meta, dist in zip(result["ids"][0], result["documents"][0],
+                                       result["metadatas"][0], result["distances"][0])
+    ]
+    if not include_next or not hits:
+        return hits
+
+    next_ids = []
+    for hit in hits:
+        video, number = hit["chunk_id"].rsplit("_", 1)
+        next_ids.append(f"{video}_{int(number) + 1:04d}")
+
+    by_id = {hit["chunk_id"]: hit for hit in hits}
+    missing_ids = [chunk_id for chunk_id in next_ids if chunk_id not in by_id]
+    if missing_ids:
+        neighbors = col.get(ids=missing_ids, include=["documents", "metadatas", "embeddings"], **options)
+        query_vector = embeddings[0]
+        query_norm = hypot(*query_vector)
+        for index, cid in enumerate(neighbors["ids"]):
+            vector = neighbors["embeddings"][index]
+            norm = query_norm * hypot(*vector)
+            score = sumprod(query_vector, vector) / norm if norm else 0.0
+            by_id[cid] = {"chunk_id": cid, "text": neighbors["documents"][index],
+                          "score": score, **neighbors["metadatas"][index]}
+
+    # Match the experiment's order while keeping each chunk's own score.
+    expanded = {}
+    for hit, next_id in zip(hits, next_ids):
+        expanded[hit["chunk_id"]] = hit
+        if next_id in by_id:
+            expanded[next_id] = by_id[next_id]
+    return list(expanded.values())
 
 
 def citation(h):
@@ -42,8 +75,15 @@ def timestamped_url(h):
     url = h.get("url", "")
     if not url:
         return ""
-    sep = "&" if "?" in url else "?"
-    return f"{url}{sep}t={int(h['start'])}s"
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower()
+    if host not in {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"}:
+        return url
+    query = [(key, value) for key, value in parse_qsl(parts.query)
+             if key not in {"t", "start"}]
+    query.append(("t", f"{int(h['start'])}s"))
+    return urlunsplit((parts.scheme, parts.netloc, parts.path,
+                       urlencode(query), parts.fragment))
 
 
 def show(hits):

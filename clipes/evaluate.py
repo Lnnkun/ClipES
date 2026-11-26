@@ -11,6 +11,7 @@ import math
 import os
 import re
 import statistics
+import unicodedata
 from datetime import datetime
 
 from .ask import LLM, ask, client
@@ -65,6 +66,31 @@ def retrieval_check(q, hits):
     return any(found), all(found)
 
 
+
+def normalize_evidence(text):
+    letters = "".join(
+        c for c in unicodedata.normalize("NFKD", text.lower())
+        if not unicodedata.combining(c)
+    )
+    return " ".join(re.findall(r"[a-z0-9]+", letters))
+
+
+def evidence_hit(chunk, source):
+    expected = normalize_evidence(source["evidence"])
+    return (
+        chunk["video_id"] == source["video_id"]
+        and bool(expected)
+        and expected in normalize_evidence(chunk["text"])
+    )
+
+
+def retrieval_check_evidence(q, hits):
+    found = [
+        any(evidence_hit(hit, source) for hit in hits)
+        for source in gold_sources(q)
+    ]
+    return any(found), all(found)
+
 def check_citations(answer, hits):
     """返回 (引用总数, 有效引用数, 答案实际引用到的块)"""
     cited = []
@@ -106,7 +132,7 @@ def evaluate_one(model, col, q):
         "id": q["id"], "type": q["type"], "question": q["question"], "answer": answer,
         "refused": refused, "total_sec": round(t_search + t_llm, 2),
         "partial_refusal": (REFUSAL in answer.lower()) and not refused,        "retrieved": [{"chunk_id": h["chunk_id"], "score": round(h["score"], 3)} for h in hits],
-        "retrieval_any": None, "retrieval_all": None, "citation_ok": None,
+        "retrieval_any": None, "retrieval_all": None, "evidence_any": None, "evidence_all": None, "citation_ok": None,
         "cites_total": 0, "cites_valid": 0, "judge": None, "judge_reason": "",
         "answer_correct": None,
     }
@@ -114,6 +140,7 @@ def evaluate_one(model, col, q):
     rec["cites_total"], rec["cites_valid"] = total, valid
     if q["type"] in ("single", "cross"):
         rec["retrieval_any"], rec["retrieval_all"] = retrieval_check(q, hits)
+        rec["evidence_any"], rec["evidence_all"] = retrieval_check_evidence(q, hits)
         rec["citation_ok"] = citation_matches_gold(q, cited_hits)
         if refused:
             rec["judge"], rec["judge_reason"] = "incorrect", "refused"
@@ -141,8 +168,10 @@ def summarize(results, full_run):
         correct = sum(r["answer_correct"] for r in ans)
         need = math.ceil(0.7 * n)
         print(f"检索命中率      {sum(r['retrieval_any'] for r in ans)}/{n}")
+        print(f"证据文字命中率  {sum(r['evidence_any'] for r in ans)}/{n}")
         if cross:
             print(f"  跨视频题全部来源都命中 {sum(r['retrieval_all'] for r in cross)}/{len(cross)}")
+            print(f"  跨视频题全部证据都命中 {sum(r['evidence_all'] for r in cross)}/{len(cross)}")
         print(f"评委判 correct  {sum(r['judge'] == 'correct' for r in ans)}/{n}"
               f"（partial {sum(r['judge'] == 'partial' for r in ans)}）")
         print(f"回答准确率      {correct}/{n} = {correct / n:.0%}"
@@ -165,9 +194,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--tag", default="run")
     parser.add_argument("--ids", default=None, help="逗号分隔，如 q01,q31；不填就跑全部")
+    parser.add_argument("--questions", default=str(QUESTIONS_PATH), help="题集 JSON 文件路径")
     args = parser.parse_args()
 
-    with open(QUESTIONS_PATH, encoding="utf-8") as f:
+    with open(args.questions, encoding="utf-8") as f:
         questions = json.load(f)["questions"]
     full_run = args.ids is None
     if args.ids:
@@ -194,7 +224,7 @@ def main():
         json.dump({"tag": args.tag, "answer_model": LLM, "judge_model": JUDGE_MODEL,
                    "results": results}, f, ensure_ascii=False, indent=2)
     cols = ["id", "type", "question", "answer", "refused", "partial_refusal", "retrieval_any",
-            "citation_ok", "judge", "judge_reason", "total_sec"]
+            "evidence_any", "evidence_all", "citation_ok", "judge", "judge_reason", "total_sec"]
     with open(f"{base}.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(cols + ["human_verdict"])  # 最后一列留给你人工填写

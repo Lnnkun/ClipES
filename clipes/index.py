@@ -7,11 +7,35 @@ import json
 import time
 
 import chromadb
+import torch
 from sentence_transformers import SentenceTransformer
 
 from .config import CHUNKS_PATH, COLLECTION, DB_PATH, MODEL_NAME
 
 BATCH = 16
+
+
+def add_chunks(model, collection, chunks):
+    """只将新视频的块加入现有集合；调用方负责失败时清理。"""
+    if not chunks:
+        return
+    embeddings = model.encode(
+        [c["text"] for c in chunks], batch_size=BATCH,
+        normalize_embeddings=True,
+    )
+    collection.add(
+        ids=[c["chunk_id"] for c in chunks],
+        embeddings=embeddings.tolist(),
+        documents=[c["text"] for c in chunks],
+        metadatas=[{
+            "video_id": c["video_id"],
+            "channel": c["channel"],
+            "title": c["title"],
+            "url": c.get("url", ""),
+            "start": c["start"],
+            "end": c["end"],
+        } for c in chunks],
+    )
 
 
 def main():
@@ -20,7 +44,8 @@ def main():
     print(f"读到 {len(chunks)} 块")
 
     t0 = time.perf_counter()
-    model = SentenceTransformer(MODEL_NAME, device="mps")
+    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    model = SentenceTransformer(MODEL_NAME, device=device)
     print(f"模型加载 {time.perf_counter() - t0:.1f} 秒，设备 {model.device}")
 
     client = chromadb.PersistentClient(path=str(DB_PATH))
