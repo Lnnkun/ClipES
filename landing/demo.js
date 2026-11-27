@@ -92,7 +92,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
   document.documentElement.classList.add('motion');
-  const targets = document.querySelectorAll('main .band .intro, .marquee, .shots, .stack > div, .comparison, .feature, .feature-copy, .install .command, .platforms li, .notes article, .closing > *, .site-footer .footer-layout');
+  const targets = document.querySelectorAll('main .band .intro, .marquee, .shots, .stack > div, .comparison, .feature, .feature-copy, .cards3 .mini-card, .flow li, .usage li, .guide-step, .faqs, .notes article, .closing > *, .site-footer .footer-layout');
   targets.forEach((el) => {
     el.classList.add('reveal');
     const sibs = [...el.parentElement.children].filter((n) => n.matches && targets.length && [...targets].includes(n));
@@ -118,4 +118,17 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
     imgs.forEach((im) => im.classList.toggle('is-active', im.dataset.shot === t.dataset.shot));
   }));
+})();
+
+// install OS tabs
+(() => {
+  const tabs = document.querySelectorAll('.os-tabs [data-os]');
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+    document.querySelectorAll('[data-os-panel]').forEach((p) => {
+      p.hidden = p.dataset.osPanel !== t.dataset.os;
+      if (!p.hidden) p.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+    });
+  }));
+  if (/Win/.test(navigator.platform || navigator.userAgent)) tabs[1]?.click();
 })();

@@ -234,6 +234,43 @@ details p { margin-top: 7px; max-width: 64ch; }
 .platforms li > div, .steps-box { min-width: 0; }
 .steps-box pre { max-width: 100%; }
 @media (max-width: 600px) { .shot-tabs button { padding: 6px 10px; font-size: .8rem; white-space: nowrap; } }
+.cards3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.mini-card { padding: 24px; border: 1px solid #e6e5e6; border-radius: var(--round); background: var(--surface); transition: transform 500ms var(--ease-mac), box-shadow 500ms var(--ease-mac); }
+.mini-card:hover { transform: translateY(-3px); box-shadow: 0 18px 36px #14131412; }
+.mini-icon { font-size: 1.5rem; }
+.mini-card h3, .flow h3 { margin: 10px 0 6px; font: 650 1.08rem/1.25 var(--display); }
+.mini-card p, .flow p { color: var(--muted); font-size: .93rem; }
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; counter-reset: f; }
+.flow li { position: relative; padding: 20px; border-top: 2px solid var(--text); }
+.flow-n { font: 650 .82rem/1 var(--display); color: var(--muted); letter-spacing: .05em; }
+#como-funciona > .caption { margin-top: 20px; }
+.usage { display: grid; gap: 10px; max-width: 760px; counter-reset: u; }
+.usage li { counter-increment: u; position: relative; padding: 14px 16px 14px 52px; border: 1px solid var(--line); border-radius: 12px; }
+.usage li::before { content: counter(u); position: absolute; left: 16px; top: 13px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--text); color: var(--ground); font-size: .8rem; font-weight: 700; }
+.guide { display: grid; gap: 22px; justify-items: center; }
+.guide > * { width: 100%; max-width: 820px; min-width: 0; }
+.os-tabs { width: auto; justify-self: center; }
+.os-tabs button { display: inline-flex; align-items: center; gap: 6px; }
+.guide-steps { display: grid; gap: 0; }
+.guide-step { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; position: relative; padding-bottom: 26px; }
+.guide-step:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 40px; bottom: 4px; width: 2px; background: var(--line); }
+.step-num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: var(--ground); font-weight: 700; }
+.step-body h4 { margin: 8px 0 6px; font: 650 1.12rem/1.25 var(--display); }
+.step-body > p { color: var(--muted); }
+.step-body .command { margin-top: 10px; }
+.step-body .command code { white-space: nowrap; overflow-x: auto; overflow-wrap: normal; scrollbar-width: none; }
+.step-ok { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #eaf6ee; color: #1d5b33; font-size: .86rem; }
+.step-ok span { font-weight: 700; margin-right: 4px; }
+.guide-side { text-align: center; }
+.guide-side .actions { justify-content: center; margin-top: 10px; }
+.faqs h3 { margin-bottom: 8px; font: 650 1.1rem/1.2 var(--display); }
+.faq { border-top: 1px solid var(--line); padding: 12px 0; }
+.faq:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq p { margin-top: 8px; color: var(--muted); }
+.guide > .caption { text-align: center; }
+@media (max-width: 820px) { .cards3 { grid-template-columns: 1fr; } .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .flow { grid-template-columns: 1fr; } .guide-step { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; } .step-num { width: 32px; height: 32px; } .guide-step:not(:last-child)::after { left: 15px; top: 32px; } }
 /* ===== macOS-style motion ===== */
 :root { --ease-mac: cubic-bezier(.32, .72, 0, 1); --ease-spring: cubic-bezier(.34, 1.4, .64, 1); }
 html { scroll-behavior: smooth; }
