@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfcfd">
+  <meta name="description" content="Consulta tus vídeos de IA en español y abre el fragmento que respalda cada respuesta.">
+  <title>ClipES · Pregunta a tus vídeos</title>
+  <link rel="canonical" href="https://lnnkun.github.io/ClipES/">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ClipES · Pregunta a tus vídeos">
+  <meta property="og:description" content="Consulta tus vídeos de IA en español y abre el fragmento que respalda cada respuesta.">
+  <meta property="og:url" content="https://lnnkun.github.io/ClipES/">
+  <meta property="og:image" content="https://lnnkun.github.io/ClipES/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./demo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="wrap" id="inicio">
+    <div class="brand-row">
+      <a href="#demo">Ver ejemplo</a>
+      <a class="brand" href="#inicio" aria-label="ClipES, inicio"><span class="mark" aria-hidden="true"></span>ClipES</a>
+      <div class="header-actions"><a href="https://github.com/Lnnkun/ClipES">GitHub</a><a class="button primary" href="#instalacion">Instalar</a></div>
+    </div>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a href="#que-es">Qué es</a><a href="#capturas">Capturas</a><a href="#funciones">Funciones</a><a href="#instalacion">Instalación</a><a href="#notas">Notas</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <h1 id="hero-title"><span>Pregunta a tus vídeos.</span><span>Vuelve a la fuente.</span></h1>
+        <p>Busca en tus vídeos de IA en español y abre el fragmento que respalda la respuesta.</p>
+        <div class="actions"><a class="button primary" href="#instalacion">Ver instalación</a><a class="button outline" href="https://github.com/Lnnkun/ClipES">Ver el código</a></div>
+        <div class="command"><span aria-hidden="true">$</span><code>git clone https://github.com/Lnnkun/ClipES.git</code><button class="button compact outline" type="button" data-copy>Copiar</button><span class="visually-hidden" role="status"></span></div>
+        <p class="hero-caption">Instalación propia · Corpus incluido</p>
+      </div>
+      <dl class="stats"><div><dt>Vídeos con subtítulos</dt><dd>19</dd></div><div><dt>Fragmentos indexables</dt><dd>658</dd></div><div><dt>Idiomas de interfaz</dt><dd>2</dd></div><div><dt>Preguntas de evaluación</dt><dd>27</dd></div></dl>
+    </section>
+
+    <section class="band wrap" id="que-es" aria-labelledby="about-heading">
+      <div class="intro"><h2 id="about-heading">Qué hace ClipES.</h2><p>Importa tus vídeos, transcríbelos y pregunta. Cada respuesta enlaza al momento exacto del vídeo.</p></div>
+      <div class="comparison single"><article><h3>ClipES</h3><ul>
+          <li><span class="check" aria-hidden="true">✓</span>Consulta con citas y marcas de tiempo</li>
+          <li><span class="check" aria-hidden="true">✓</span>Importación de vídeo o audio</li>
+          <li><span class="check" aria-hidden="true">✓</span>Transcripción local con Whisper</li>
+          <li><span class="check" aria-hidden="true">✓</span>Videoteca con búsqueda</li>
+          <li><span class="check" aria-hidden="true">✓</span>Interfaz en español y chino</li>
+          <li><span class="check" aria-hidden="true">✓</span>Evaluación con preguntas fijas</li>
+        </ul></article></div>
+    </section>
+
+    <section class="band wrap" id="capturas" aria-labelledby="shots-heading">
+      <div class="intro centered"><h2 id="shots-heading">Así se ve ClipES.</h2><p>Capturas reales de la aplicación en macOS. Los nombres de canales y vídeos se han sustituido por ejemplos.</p></div>
+      <div class="shots">
+        <div class="shot-tabs" role="tablist" aria-label="Vistas de la aplicación">
+          <button type="button" role="tab" aria-selected="true" data-shot="answer">Respuesta</button>
+          <button type="button" role="tab" aria-selected="false" data-shot="ask">Preguntas</button>
+          <button type="button" role="tab" aria-selected="false" data-shot="lib">Videoteca</button>
+          <button type="button" role="tab" aria-selected="false" data-shot="imp">Importar vídeo</button>
+        </div>
+        <div class="shot-window"><div class="window-bar"><span class="dots" aria-hidden="true"></span>127.0.0.1:8000</div>
+          <div class="shot-frame">
+            <img class="is-active" data-shot="answer" src="./assets/screens/answer.jpg" alt="Respuesta de ClipES con citas y marcas de tiempo" width="1600" height="1000">
+            <img data-shot="ask" src="./assets/screens/ask.jpg" alt="Vista Preguntas de ClipES" width="1600" height="1000" loading="lazy">
+            <img data-shot="lib" src="./assets/screens/lib.jpg" alt="Vista Videoteca de ClipES con 22 vídeos" width="1600" height="1000" loading="lazy">
+            <img data-shot="imp" src="./assets/screens/imp.jpg" alt="Vista Importar vídeo de ClipES" width="1600" height="1000" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band wrap stack" aria-labelledby="stack-heading">
+      <div><h2 id="stack-heading">Tecnologías de ClipES</h2><p>De los subtítulos al índice y al navegador.</p></div>
+      <div class="marquee" aria-label="Tecnologías utilizadas"><ul class="marquee-track">
+        <li><a href="https://www.python.org/"><img src="./assets/stack/python.svg" alt="" width="22" height="22">Python</a></li>
+        <li><a href="https://fastapi.tiangolo.com/"><img src="./assets/stack/fastapi.svg" alt="" width="22" height="22">FastAPI</a></li>
+        <li><a href="https://react.dev/"><img src="./assets/stack/react.svg" alt="" width="22" height="22">React</a></li>
+        <li><a href="https://github.com/openai/whisper"><img src="./assets/stack/whisper.svg" alt="" width="22" height="22">Whisper</a></li>
+        <li><a href="https://www.trychroma.com/"><img src="./assets/stack/chroma.svg" alt="" width="22" height="22">ChromaDB</a></li>
+        <li><a href="https://pytorch.org/"><img src="./assets/stack/pytorch.svg" alt="" width="22" height="22">PyTorch</a></li>
+        <li><a href="https://github.com/Lnnkun/ClipES"><img src="./assets/stack/github.svg" alt="" width="22" height="22">GitHub</a></li>
+      
+        <li aria-hidden="true"><a tabindex="-1" href="https://www.python.org/"><img src="./assets/stack/python.svg" alt="" width="22" height="22">Python</a></li>
+        <li aria-hidden="true"><a tabindex="-1" href="https://fastapi.tiangolo.com/"><img src="./assets/stack/fastapi.svg" alt="" width="22" height="22">FastAPI</a></li>
+        <li aria-hidden="true"><a tabindex="-1" href="https://react.dev/"><img src="./assets/stack/react.svg" alt="" width="22" height="22">React</a></li>
+        <li aria-hidden="true"><a tabindex="-1" href="https://github.com/openai/whisper"><img src="./assets/stack/whisper.svg" alt="" width="22" height="22">Whisper</a></li>
+        <li aria-hidden="true"><a tabindex="-1" href="https://www.trychroma.com/"><img src="./assets/stack/chroma.svg" alt="" width="22" height="22">ChromaDB</a></li>
+        <li aria-hidden="true"><a tabindex="-1" href="https://pytorch.org/"><img src="./assets/stack/pytorch.svg" alt="" width="22" height="22">PyTorch</a></li>
+        <li aria-hidden="true"><a tabindex="-1" href="https://github.com/Lnnkun/ClipES"><img src="./assets/stack/github.svg" alt="" width="22" height="22">GitHub</a></li>
+      </ul></div>
+    </section>
+
+    <section class="band wrap" id="funciones" aria-labelledby="feature-heading">
+      <div class="intro centered"><h2 id="feature-heading">Del vídeo a la respuesta.</h2><p>Prueba las tres vistas con ejemplos de la biblioteca incluida.</p><p class="sample-badge">Datos de ejemplo · sin conexión al servidor</p></div>
+      <div class="features" id="demo">
+        <article class="feature">
+          <div class="stage"><div class="window">
+            <div class="window-bar"><span class="dots" aria-hidden="true"></span>Preguntas</div>
+            <div class="window-body">
+              <span class="field-label">Tu pregunta</span><p class="query" id="demo-question">¿Cómo comparo varias estrategias con IA?</p>
+              <p id="demo-answer" aria-live="polite"><strong>Árbol de pensamientos.</strong> Pide tres estrategias distintas. Desarrolla cada una y explica por qué eliges una y descartas las demás.</p>
+              <div class="source"><div><strong id="source-channel">Canal de ejemplo A</strong><span id="source-topic">Árbol de pensamientos</span></div><span class="source-chip" id="source-link"><span id="source-time">07:45</span><span aria-hidden="true">↗</span></span></div>
+              <button class="button compact outline" id="next-example" type="button">Otra pregunta <span aria-hidden="true">→</span></button>
+            </div>
+          </div></div>
+          <div class="feature-copy"><h3>Pregunta con un objetivo.</h3><p>Consulta toda la videoteca o un solo vídeo. Las citas te llevan al punto de partida de la respuesta.</p></div>
+        </article>
+        <article class="feature reverse">
+          <div class="stage"><div class="window">
+            <div class="window-bar"><span class="dots" aria-hidden="true"></span>Videoteca</div>
+            <div class="window-body">
+              <label class="field-label" for="demo-search">Buscar por vídeo, canal o tema</label><input id="demo-search" type="search" placeholder="Por ejemplo, embeddings">
+              <ul class="video-list" id="demo-videos">
+                <li><span class="video-title">Cómo escribir prompts eficaces</span><small>Canal de ejemplo A · Prompt engineering</small></li>
+                <li><span class="video-title">¿Qué son los embeddings?</span><small>Canal de ejemplo B · Embeddings</small></li>
+                <li><span class="video-title">Introducción al fine-tuning</span><small>Canal de ejemplo C · Fine-tuning</small></li>
+              </ul><p id="search-status" class="small" role="status">3 vídeos de ejemplo.</p>
+            </div>
+          </div></div>
+          <div class="feature-copy"><h3>Encuentra lo que ya has visto.</h3><p>Filtra por título, canal o tema y abre el vídeo original desde el catálogo.</p></div>
+        </article>
+        <article class="feature">
+          <div class="stage"><div class="window">
+            <div class="window-bar"><span class="dots" aria-hidden="true"></span>Importación de ejemplo</div>
+            <div class="window-body">
+              <p class="query">Vídeo en español</p>
+              <ol class="steps" id="demo-steps"><li>Transcribir audio</li><li>Preparar subtítulos</li><li>Añadir al índice</li></ol>
+              <button class="button compact outline" id="run-import" type="button">Simular importación</button>
+              <p id="import-status" class="small" role="status">La demo no sube archivos.</p>
+            </div>
+          </div></div>
+          <div class="feature-copy"><h3>Añade tu propio material.</h3><p>Whisper transcribe el audio en español. ClipES prepara los subtítulos para que puedas buscar en ellos en tu instalación.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band wrap install" id="instalacion" aria-labelledby="install-heading">
+      <div><div class="intro"><h2 id="install-heading">Instala ClipES.</h2><p>Elige tu sistema. Necesitas una clave de OpenRouter en <code>.env</code>.</p></div>
+        <p class="caption"><a href="https://github.com/Lnnkun/ClipES/blob/main/README.es.md">Consultar la guía en español <span aria-hidden="true">↗</span></a></p>
+      </div>
+      <ul class="platforms">
+        <li><span class="platform-icon" aria-hidden="true"><img src="./assets/stack/apple.svg" alt="" width="20" height="20"></span><div><strong>macOS</strong><small>Versión actual · Apple Silicon · interfaz React</small></div><a class="button compact primary" href="https://github.com/Lnnkun/ClipES/archive/refs/heads/main.zip" aria-label="Descargar código para macOS">Descargar</a>
+          <details class="steps-box"><summary>Ver pasos</summary><pre><code>brew install python@3.12 ffmpeg node pnpm
+git clone https://github.com/Lnnkun/ClipES.git &amp;&amp; cd ClipES
+/opt/homebrew/opt/python@3.12/bin/python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env   # añade OPENROUTER_API_KEY
+python -m clipes.chunk &amp;&amp; python -m clipes.index
+cd frontend &amp;&amp; pnpm install --frozen-lockfile &amp;&amp; pnpm run build &amp;&amp; cd ..
+python -m uvicorn api:app</code></pre><p class="small">Abre http://127.0.0.1:8000. Después puedes iniciar con <code>start.command</code>.</p></details></li>
+        <li><span class="platform-icon" aria-hidden="true"><img src="./assets/stack/windows.svg" alt="" width="18" height="18"></span><div><strong>Windows</strong><small>Versión anterior · interfaz Streamlit · requiere GPU NVIDIA (CUDA)</small></div><a class="button compact outline" href="https://github.com/Lnnkun/ClipES/archive/4b5c997.zip" aria-label="Descargar código para Windows">Descargar</a>
+          <details class="steps-box"><summary>Ver pasos</summary><pre><code>git clone https://github.com/Lnnkun/ClipES.git; cd ClipES
+git checkout 4b5c997
+python -m venv .venv
+.venv\Scripts\activate
+pip install torch --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements.txt
+copy .env.example .env   # añade OPENROUTER_API_KEY
+python -m clipes.chunk; python -m clipes.index
+uvicorn api:app --reload          # terminal A
+streamlit run streamlit_app.py    # terminal B</code></pre><p class="small">Probado con Python 3.10 y RTX 4060. Sin GPU NVIDIA, la instalación de PyTorch con CUDA no funcionará. <a href="https://github.com/Lnnkun/ClipES/blob/4b5c997/README.es.md">Guía de esta versión ↗</a></p></details></li>
+      </ul>
+    </section>
+
+    <section class="band wrap" id="notas" aria-labelledby="notes-heading">
+      <div class="intro"><h2 id="notes-heading">Notas del proyecto.</h2></div>
+      <div class="notes">
+        <article class="featured">
+          <div class="note-art note-large" aria-label="Diagrama de una consulta que lleva a una cita con el tiempo 07:45" role="img"><div class="note-frame"><span>Pregunta</span><span aria-hidden="true">→</span><span>Respuesta</span><span aria-hidden="true">→</span><strong>07:45</strong></div></div>
+          <p class="small"><time datetime="2026-11-25">25 nov 2026</time> · Evaluación</p>
+          <h3>¿Qué pasa al añadir subtítulos vecinos?</h3>
+          <details><summary>Leer nota</summary><p>Con las mismas 27 preguntas, recuperar el siguiente fragmento del mismo vídeo elevó de 14/19 a 17/19 las preguntas con al menos una evidencia de referencia. Tras revisar a mano una calificación automática, 12/19 respuestas fueron correctas con la opción activada. Todavía no alcanza el objetivo de 14/19, y ninguna de las 8 preguntas que necesitan varios vídeos recuperó todas sus evidencias.</p></details>
+        </article>
+        <div class="minor-notes">
+          <article><div class="note-art" role="img" aria-label="Diagrama de la cifra inicial de 658 fragmentos"><strong>658</strong><span>fragmentos</span></div><div><p class="small">Corpus incluido</p><h3>Un punto de partida reproducible</h3><details><summary>Leer nota</summary><p>Los 19 vídeos con subtítulos generan 658 fragmentos. Las importaciones posteriores se guardan en cada instalación y pueden cambiar los resultados de una prueba.</p></details></div></article>
+          <article><div class="note-art" role="img" aria-label="Diagrama de inicio de una cita en el minuto 07:45"><strong>07:45</strong><span>fuente citada</span></div><div><p class="small">Verificación</p><h3>Cómo leer una cita</h3><details><summary>Leer nota</summary><p>El enlace abre el vídeo en la marca de tiempo indicada. Revisa el fragmento para saber si respalda todos los detalles de la respuesta.</p></details></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap closing" aria-labelledby="closing-heading">
+      <h2 id="closing-heading">Empieza con una pregunta.</h2>
+      <p>Prueba una consulta con el corpus de ejemplo o instala ClipES para consultar tus propios vídeos.</p>
+      <div class="actions"><a class="button primary" href="#demo">Ver ejemplo</a><a class="button outline" href="#instalacion">Ver instalación</a></div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <div class="footer-layout">
+      <div><a class="brand" href="#inicio"><span class="mark" aria-hidden="true"></span>ClipES</a><p>Un proyecto de aprendizaje sobre búsqueda y respuestas con fuentes en vídeos en español.</p></div>
+      <nav aria-label="Enlaces del pie de página"><div><strong>Producto</strong><a href="#que-es">Qué es</a><a href="#funciones">Funciones</a><a href="#demo">Ejemplo</a></div><div><strong>Proyecto</strong><a href="#notas">Notas</a><a href="https://github.com/Lnnkun/ClipES">Código</a><a href="https://github.com/Lnnkun/ClipES/commits/main/">Historial</a></div><div><strong>Ayuda</strong><a href="#instalacion">Instalación</a><a href="https://github.com/Lnnkun/ClipES/issues">Reportar un problema</a><a href="https://github.com/Lnnkun/ClipES/blob/main/README.zh.md" lang="zh">中文说明</a></div></nav>
+    </div>
+    <div class="footer-meta"><span>© 2026 ClipES</span><a href="https://github.com/Lnnkun">GitHub <span aria-hidden="true">↗</span></a></div>
+  </footer>
+</body>
+</html>
